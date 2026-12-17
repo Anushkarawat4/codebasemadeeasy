@@ -1,0 +1,268 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\begin{document}
+
+\title{Intelligent Codebase Analysis and Dynamic Change-Impact Prediction Using Inductive GraphSAGE}
+
+\author{
+\IEEEauthorblockN{Anushka Rawat}
+\IEEEauthorblockA{
+\textit{Department of Computer Science / Software Engineering Research}\\
+Project Repository: \texttt{codebasemadeeasy}\\
+\texttt{anukhu12@gmail.com}
+}
+}
+
+\maketitle
+
+\begin{abstract}
+Predicting which source-code files are likely to be affected when a developer modifies one or more modules is essential for regression risk assessment, pull-request scoping, and selective testing. Classical impact heuristics rely either on syntactic import edges---which overlook indirect and evolutionary couplings---or on raw Git co-change counts---which fail on newly created or infrequently edited files. This paper presents an end-to-end \textbf{Dynamic Change-Impact Prediction System} integrating Git working-tree inspection, Python Abstract Syntax Tree (AST) dependency graph reconstruction, and an inductive \textbf{GraphSAGE} encoder paired with a pairwise \textbf{Impact-Scoring Multi-Layer Perceptron (MLP)}. Evaluated across a repository-disjoint held-out test set of 8 unseen repositories containing 237 source files, 3,403 unordered pairs (6,806 directed queries), and 79 positive future co-change events, the proposed model achieves a \textbf{Macro Average Precision of 0.401615}, nearly doubling the Direct Dependency heuristic (\textbf{0.210860}, $+90.5\%$) and more than tripling the Historical Co-Change heuristic (\textbf{0.114106}, $+252.0\%$). Furthermore, live execution against the real-world open-source \textbf{\texttt{pallets/flask}} repository (83 Python files, 160 AST edges, 100 mined commits) confirms practical end-to-end CPU inference latency ($\sim$1.20\,s inference after 1.31\,s ingestion) and authentic Git working-tree diff integration.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Change-Impact Analysis, Graph Neural Networks, GraphSAGE, Static Program Analysis, Software Evolution, Co-Change Prediction, Developer Tooling.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{M}{odern} software systems exhibit dense structural and evolutionary interdependencies across layers such as domain models, persistence repositories, services, controllers, and automated tests. When a developer modifies a single file, unintended side effects can propagate across multiple dependency hops. Manually tracing these effects in active development workflows is slow and error-prone.
+
+Two traditional heuristics are commonly used for automated impact triage:
+\begin{enumerate}
+    \item \textbf{Direct Dependency Heuristics:} Flag immediate static import neighbors. While high-precision for 1-hop contract breakage, they ignore 2-hop and transitive architectural coupling as well as files that co-evolve through shared semantics without direct imports.
+    \item \textbf{Historical Co-Change Mining:} Ranks candidate files by how often they were previously committed alongside the modified file \cite{zimmermann2004,hassan2004}. Although effective on mature hotspots, historical co-change provides zero signal for newly added files, newly refactored modules, or repositories with shallow commit histories.
+\end{enumerate}
+
+To combine topological structure, static code complexity, and repository evolution into a unified inductive predictor, we implement a full-stack \textbf{Dynamic Change-Impact Prediction System} built around \textbf{inductive GraphSAGE} \cite{hamilton2017}. Unlike transductive node-embedding approaches that require retraining whenever a file is added or an import edge changes, GraphSAGE learns neighborhood aggregation operators parameterized over node features. Once trained offline, the model immediately computes topology-aware embeddings for \emph{unseen repositories} and \emph{live uncommitted working-tree edits}.
+
+The primary engineering and empirical contributions of this work are:
+\begin{itemize}
+    \item \textbf{Full-Stack Dynamic Pipeline:} A read-only Git inspector, AST dependency builder, PyTorch/PyG-compatible GraphSAGE inference engine (\texttt{backend/}), and interactive React Flow dashboard (\texttt{frontend/}) that analyzes real working-tree changes in real time.
+    \item \textbf{Leak-Free Temporal Benchmark:} Repository-level splits ($35$ train / $7$ validation / $8$ test) with baseline-only input extraction, future commit co-change labels, and training-only z-score normalization.
+    \item \textbf{Real-World Repository Verification:} End-to-end execution evidence on both a 39-file layered codebase (\texttt{EnterprisePlatform}) and the production open-source \texttt{pallets/flask} repository (83 files, 160 edges), including an empirical error analysis of \texttt{src/}-layout import resolution and probability calibration.
+\end{itemize}
+
+\section{System Architecture and Dynamic Workflow}
+
+Fig.~\ref{fig:arch} illustrates the runtime execution pipeline implemented across \texttt{backend/git\_service.py}, \texttt{backend/dependency\_graph.py}, \texttt{backend/models/graphsage\_impact.py}, \texttt{backend/pipeline.py}, and \texttt{backend/api.py}.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.45cm and 0.45cm,
+    box/.style={rectangle, draw=blue!55!black, fill=blue!5, rounded corners=3pt, text width=2.35cm, minimum height=1.15cm, align=center, font=\footnotesize},
+    arrow/.style={-{Stealth[scale=1.0]}, thick, draw=black!75}
+]
+\node[box] (edit) {\textbf{1. Code Edit}\\Working Tree / Staged File};
+\node[box, right=of edit] (git) {\textbf{2. Git Inspector}\\Porcelain v1, Diff, Commit Mining};
+\node[box, right=of git] (ast) {\textbf{3. AST Parser}\\Imports, LOC, Cyclomatic Comp.};
+\node[box, right=of ast] (graph) {\textbf{4. Dynamic Graph}\\$G=(V,E,\mathbf{X})$\\$A\!\to\!B$: depends on};
+\node[box, below=0.6cm of graph] (norm) {\textbf{5. Normalization}\\$\mathbf{X}_{\text{norm}} = \frac{\mathbf{X}-\boldsymbol{\mu}_{\text{tr}}}{\boldsymbol{\sigma}_{\text{tr}}}$};
+\node[box, left=of norm] (sage) {\textbf{6. GraphSAGE}\\2 Layers ($6\!\to\!64\!\to\!32$)\\Embeddings $\mathbf{z}_v$};
+\node[box, left=of sage] (mlp) {\textbf{7. Impact Scorer}\\MLP ($67\!\to\!32\!\to\!1$)\\$[\mathbf{z}_c \Vert \mathbf{z}_v \Vert \mathbf{p}_{c,v}]$};
+\node[box, left=of mlp] (ui) {\textbf{8. Ranked UI}\\Top-$k$ Candidates \& XYFlow Graph};
+
+\draw[arrow] (edit) -- (git);
+\draw[arrow] (git) -- (ast);
+\draw[arrow] (ast) -- (graph);
+\draw[arrow] (graph) -- (norm);
+\draw[arrow] (norm) -- (sage);
+\draw[arrow] (sage) -- (mlp);
+\draw[arrow] (mlp) -- (ui);
+\end{tikzpicture}
+\caption{End-to-end dynamic change-impact prediction workflow. The pipeline analyzes the active Git working tree without modifying repository state, reconstructs $G=(V,E,\mathbf{X})$ via Python AST parsing, normalizes features using training-only statistics, and ranks candidate impact targets via GraphSAGE and a pairwise scoring MLP.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Non-Mutating Git Inspection}
+Using \texttt{git status --porcelain=v1 -uall}, \texttt{git diff}, and a single-pass atomic \texttt{git log -n 100 --name-only} call, the Git service detects modified, added, deleted, renamed, and untracked files while preserving exact two-column porcelain flags. Irrelevant directories (\texttt{.git}, \texttt{node\_modules}, \texttt{.venv}, \texttt{venv}, \texttt{dist}, \texttt{build}, \texttt{\_\_pycache\_\_}, \texttt{vendor}) are excluded deterministically. No automated commit, stash, checkout, or reset is ever executed on user repositories.
+
+\subsection{Dependency Graph and Node Feature Schema}
+Static analysis parses every supported Python file to construct a directed dependency graph $G=(V,E,\mathbf{X})$ in which edge $A \to B$ signifies that file $A$ imports or depends on file $B$. Each file node $v \in V$ receives an identical 6-dimensional feature vector matching model training:
+\begin{enumerate}
+    \item \texttt{fan\_in}: In-degree in $G$ (number of files importing $v$).
+    \item \texttt{fan\_out}: Out-degree in $G$ (number of repository files imported by $v$).
+    \item \texttt{change\_frequency}: Historical commit count touching $v$ within the commit window ($0$ for newly created files).
+    \item \texttt{lines\_of\_code}: Total source lines of code in $v$.
+    \item \texttt{cyclomatic\_complexity}: Summed complexity across file functions, classes, and methods.
+    \item \texttt{co\_change\_breadth}: Number of distinct repository files historically co-committed alongside $v$.
+\end{enumerate}
+
+All features are normalized using saved training-split parameters ($\boldsymbol{\mu}_{\text{train}}, \boldsymbol{\sigma}_{\text{train}}$):
+\begin{equation}
+\mathbf{X}_{\text{norm}} = \frac{\mathbf{X} - \boldsymbol{\mu}_{\text{train}}}{\boldsymbol{\sigma}_{\text{train}}}.
+\end{equation}
+Never recomputing normalization statistics from validation, test, or runtime repositories guarantees invariant scale semantics during inductive deployment.
+
+For each changed-file and candidate-file pair $(c, v)$ with $c \neq v$, three pair-specific relational features $\mathbf{p}_{c,v} \in \mathbb{R}^3$ are extracted: (i) binary \texttt{is\_direct\_dependency} $\in \{0,1\}$ in either direction, (ii) undirected \texttt{shortest\_path\_distance} in $G$ (sentinel $99.0$ when disconnected), and (iii) historical \texttt{pair\_co\_change\_frequency} prior to the prediction cutoff.
+
+\section{Inductive GraphSAGE and Scoring Model}
+
+\subsection{GraphSAGE Neighborhood Encoder}
+The two-layer GraphSAGE encoder \cite{hamilton2017} maps raw node attributes $\mathbb{R}^6 \to \mathbb{R}^{64} \to \mathbb{R}^{32}$ via mean neighborhood aggregation:
+\begin{equation}
+\mathbf{h}_v^{(k)} = \mathrm{ReLU}\!\left( \mathbf{W}_{\text{neigh}}^{(k)} \cdot \frac{1}{|\mathcal{N}_{\text{in}}(v)|} \sum_{u \in \mathcal{N}_{\text{in}}(v)} \mathbf{h}_u^{(k-1)} + \mathbf{W}_{\text{self}}^{(k)} \mathbf{h}_v^{(k-1)} \right),
+\end{equation}
+with $\mathrm{Dropout}(0.1)$ applied after the first hidden layer. Our implementation provides native interoperability between PyTorch Geometric \texttt{SAGEConv} \cite{fey2019} and a pure-PyTorch fallback sharing identical weight names (\texttt{lin\_l}, \texttt{lin\_r}).
+
+\subsection{Pairwise Scoring MLP and Multi-File Aggregation}
+Given final node embeddings $\mathbf{z}_c, \mathbf{z}_v \in \mathbb{R}^{32}$ and pair vector $\mathbf{p}_{c,v} \in \mathbb{R}^3$, the scoring network concatenates
+\begin{equation}
+\mathbf{r}(c,v) = \left[\mathbf{z}_c \;\Vert\; \mathbf{z}_v \;\Vert\; \mathbf{p}_{c,v}\right] \in \mathbb{R}^{67},
+\end{equation}
+and computes logit $s(c,v) = \mathrm{MLP}(\mathbf{r}(c,v))$ through layers $67 \xrightarrow{\mathrm{ReLU}} 32 \to 1$, yielding impact score $\hat{y}_{c,v} = \sigma(s(c,v))$. When multiple files $C = \{c_1, \dots, c_m\}$ are modified simultaneously, candidate scores aggregate via $\max_{c \in C} \hat{y}_{c,v}$ (or mean) and map to visual priority tiers (\texttt{HIGH} $\ge 0.7$, \texttt{MEDIUM} $\in [0.4, 0.7)$, \texttt{LOW} $< 0.4$), excluding $C$ itself from ranked candidates.
+
+\subsection{Imbalance-Aware Loss and Anti-Leakage Training}
+Because future co-change pairs represent a small minority ($<3\%$) of all file pairs, optimization employs weighted binary cross-entropy (\texttt{BCEWithLogitsLoss}) with capped positive-class weighting:
+\begin{equation}
+w_{\text{pos}} = \min\!\left(\frac{N_{\text{neg}}}{N_{\text{pos}}},\; 50.0\right).
+\end{equation}
+Training uses Adam ($\text{lr}=0.008$, weight decay $=10^{-4}$, seed $=42$). On each epoch, canonical unordered pairs $(A,B)$ undergo random orientation swapping $(A,B) \leftrightarrow (B,A)$ with probability $0.5$ so the scorer learns symmetric directional relevance. Model selection retains solely the checkpoint achieving the lowest validation BCE loss.
+
+\section{Multi-Repository Benchmark Evaluation}
+
+\subsection{Dataset Composition and Split Protocol}
+To test inductive generalization across unseen repository topologies, 50 independent synthetic Git repositories (`1,502` files, `1,904` dependency edges, `21,874` unordered pairs) were partitioned strictly by repository: 35 training (`1,056` files, `1,342` edges, `15,446` pairs), 7 validation (`209` files, `264` edges, `3,025` pairs), and 8 held-out test repositories (`237` files, `298` edges, `3,403` pairs). Input graphs and Git histories were extracted strictly at a baseline commit snapshot, whereas binary targets ($79$ positive pairs [$2.32\%$] vs.\ $3,324$ negative pairs [$97.68\%$] in the held-out test split) were mined from subsequent simulated maintenance commits (Fig.~\ref{fig:dataset}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_dataset_overview.png}
+\caption{Multi-repository split statistics across 50 independent repositories (a) and severe class imbalance in the held-out test set ($79$ positives vs.\ $3,324$ negatives across $3,403$ unordered pairs) (b).}
+\label{fig:dataset}
+\end{figure}
+
+\subsection{Training and Validation Dynamics}
+Across 40 training epochs in the Kaggle experimental run, both training and validation weighted BCE decrease smoothly from $\sim$1.36 to $\sim$1.13 (train) and $\sim$1.16 (validation) without divergence (Fig.~\ref{fig:loss}). Validation Macro Average Precision rises monotonically from $\sim$0.314 at Epoch 1 to $\sim$0.405 by Epoch 40 (Fig.~\ref{fig:valrank}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/kaggle_training_validation_loss.png}
+\caption{Training and validation weighted BCE loss over 40 epochs.}
+\label{fig:loss}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/kaggle_validation_ranking_epochs.png}
+\caption{Validation macro-average ranking trajectory across 40 training epochs.}
+\label{fig:valrank}
+\end{figure}
+
+\subsection{Held-Out Ranking Comparison Against Baselines}
+Every unordered test pair $(A,B)$ was evaluated in both query directions ($A \to B$ and $B \to A$, yielding $6,806$ directed predictions across $237$ changed-file groups). Average Precision is macro-averaged across changed-file groups having at least one positive target; Precision@$k$ and Recall@$k$ ($k \in \{5,10\}$) are macro-averaged over all 237 groups, assigning $0.0$ recall to groups without positives. Table~\ref{tab:ranking} and Fig.~\ref{fig:ranking} summarize the results.
+
+\begin{table}[t]
+\centering
+\caption{Held-Out Test Ranking Comparison Across 8 Repositories (237 Source Groups, 6,806 Directed Pairs)}
+\label{tab:ranking}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Macro Ranking Metric} & \textbf{Direct Dep.} & \textbf{Hist.\ Co-Chg.} & \textbf{GraphSAGE} \\
+\midrule
+Average Precision (pos.\ groups) & 0.210860 & 0.114106 & \textbf{0.401615} \\
+Precision@5 (all 237 groups)     & 0.046414 & 0.039662 & \textbf{0.070042} \\
+Recall@5 (all 237 groups)        & 0.091561 & 0.078340 & \textbf{0.146554} \\
+Precision@10 (all 237 groups)    & 0.034177 & 0.029536 & \textbf{0.049367} \\
+Recall@10 (all 237 groups)       & 0.137693 & 0.121519 & \textbf{0.207454} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_ranking_comparison.png}
+\caption{Comparison of GraphSAGE against Direct Dependency and Historical Co-Change heuristics across five macro ranking metrics on the held-out test set.}
+\label{fig:ranking}
+\end{figure}
+
+GraphSAGE nearly doubles Average Precision relative to the Direct Dependency heuristic ($0.401615$ vs.\ $0.210860$, $+90.5\%$) and outperforms Historical Co-Change by $+252.0\%$, demonstrating that learned 2-hop neighborhood representations capture indirect impact patterns invisible to single-feature heuristics.
+
+\subsection{Thresholded Classification and Calibration Tradeoffs}
+At fixed sigmoid cutoff $\tau = 0.5$ on the 3,403 unordered test pairs, the model obtains $\text{TP}=61$, $\text{FP}=924$, $\text{FN}=18$, and $\text{TN}=2{,}400$, corresponding to $\text{Accuracy}=0.723$, $\text{Precision}=0.062$, $\text{Recall}=0.772$, and $\text{F1}=0.115$ (Fig.~\ref{fig:conf}). Because positive-class upweighting shifts raw probabilities upward to recover $77.2\%$ of true co-changes under $2.32\%$ base prevalence, top-$k$ ranking rather than hard $0.5$ thresholding is the operational mechanism recommended for developer triage.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_classification_confusion.png}
+\caption{Held-out test confusion matrix at $\tau=0.5$ (a) and derived binary classification metrics (b).}
+\label{fig:conf}
+\end{figure}
+
+\section{Live Runtime Verification on Real-World and Layered Repositories}
+
+To verify end-to-end operability outside benchmark scripts, the live FastAPI backend (\texttt{backend/api.py}) and \texttt{AnalysisPipeline} were executed on CPU against both our 39-file \texttt{EnterprisePlatform} testbed and the real-world open-source \textbf{\texttt{pallets/flask}} repository (\texttt{main} branch, commit \texttt{49943b5}, authored 2026-10-30). Note that the locally deployed runtime checkpoint (\texttt{checkpoints/graphsage\_impact.pt}) uses the structural distance-proxy MSE training objective (\texttt{direct=1.0}, \texttt{2-hop=0.6}, \texttt{else=0.0}), whereas the temporal BCE checkpoint (\texttt{graphsage\_impact\_temporal.pt}) models future co-change likelihood.
+
+\subsection{Real-World Repository Ingestion and Git Diff Detection}
+Loading \texttt{pallets/flask} automatically parsed \textbf{83 Python files} into \textbf{83 graph nodes} and \textbf{160 AST import edges} in \textbf{1.31\,s} (cold load 3.03\,s), while mining 100 real commits containing 19 multi-file commits. Modifying \texttt{src/flask/ctx.py} in the working tree triggered immediate detection by \texttt{get\_repository\_changes} (\texttt{status: "M"}, \texttt{is\_unstaged: true}), unified diff extraction, and full candidate scoring across all 82 remaining files in \textbf{1.20\,s} (Table~\ref{tab:runtime}).
+
+\begin{table}[t]
+\centering
+\caption{End-to-End Runtime Performance on CPU}
+\label{tab:runtime}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Repository} & \textbf{Nodes} & \textbf{Edges} & \textbf{Load Time} & \textbf{Inference} \\
+\midrule
+\texttt{EnterprisePlatform} & 39 & 83 & 0.75\,s & 0.33\,s \\
+\texttt{pallets/flask} (Real) & 83 & 160 & 1.31\,s & 1.20\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cross-Checking a Real Historical Commit in \texttt{pallets/flask}}
+Real commit \texttt{f2ef7a5} (\emph{``werkzeug 3.2 compat''}) in \texttt{pallets/flask} co-modified \texttt{src/flask/app.py}, \texttt{src/flask/wrappers.py}, and \texttt{tests/test\_basic.py}. Querying \texttt{analyze\_change\_impact} with \texttt{src/flask/app.py} changed placed both historical co-change partners in the \texttt{HIGH} impact tier (\texttt{src/flask/wrappers.py} at rank 19 via direct import \texttt{app.py $\to$ wrappers.py}; \texttt{tests/test\_basic.py} at rank 20 via 2-hop path \texttt{app.py $\to$ typing.py $\to$ test\_basic.py}, with \texttt{LOC=1,974}, \texttt{complexity=276}, and \texttt{co\_change\_breadth=24}). On \texttt{EnterprisePlatform} (\texttt{models/user.py} modified), the pipeline cleanly separates 1-hop dependents ($0.9937$--$0.9942$, \texttt{HIGH}) from 2-hop dependents ($0.6150$--$0.6311$, \texttt{MEDIUM}), as shown in Fig.~\ref{fig:runtime}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_runtime_case_studies.png}
+\caption{Live runtime verification: (a) top-10 impact score separation for \texttt{models/user.py} in \texttt{EnterprisePlatform}; (b) CPU ingestion and GraphSAGE inference latency comparing \texttt{EnterprisePlatform} and real-world \texttt{pallets/flask}.}
+\label{fig:runtime}
+\end{figure}
+
+\section{Controlled Pair-Feature Ablation Protocol}
+To quantify how strongly explicit pair features contribute relative to GraphSAGE node embeddings alone, a standalone ablation pipeline (\texttt{ablate\_pair\_features.py}) was implemented and verified via automated tests (\texttt{test\_ablate\_pair\_features.py}, 2/2 tests passing in 6.29\,s). Keeping the exact same encoder ($6 \to 64 \to 32$), dataset splits, training-only normalization, random seed ($42$), Adam hyperparameters, and dual-direction macro evaluator, Model B removes all pair features (\texttt{use\_pair\_features=False}), reducing the scoring MLP input from $67$ to $64$ dimensions. Execution against the Kaggle-exported \texttt{temporal\_dataset} is ready via \texttt{python ablate\_pair\_features.py}; in keeping with strict empirical rigor, no ablation results are reported prior to completion on the held-out dataset.
+
+\section{Threats to Validity and Engineering Insights}
+\begin{enumerate}
+    \item \textbf{Synthetic Co-Change Proxy vs.\ Causal Impact:} The 50-repository temporal benchmark evaluates on simulated future Git co-change commits rather than verified real-world regression failures or post-release defects.
+    \item \textbf{\texttt{src/}-Layout Package Resolution:} Testing on \texttt{pallets/flask} revealed that registering module stems (\texttt{flask}) as fallback keys caused example scripts importing \texttt{flask} to match a nested test fixture (\texttt{tests/test\_apps/cliapp/inner1/inner2/flask.py}) instead of \texttt{src/flask/\_\_init\_\_.py}. Adding package-root detection for \texttt{src/} layouts is an important static-analysis enhancement.
+    \item \textbf{Checkpoint Objective Saturation:} The MSE distance-proxy local checkpoint saturates near $1.0$ across 1-hop and 2-hop neighbors on \texttt{flask}, confirming the advantage of training with weighted BCE on evolutionary co-change objectives for finer intra-tier ranking.
+    \item \textbf{Language Support:} Git change detection handles Python, JavaScript, TypeScript, and Java files, whereas AST dependency extraction currently supports Python exclusively.
+\end{enumerate}
+
+\section{Conclusion and Future Work}
+This work presents an end-to-end dynamic codebase impact prediction architecture combining static AST parsing, Git history mining, and inductive GraphSAGE embeddings. On an 8-repository held-out benchmark, GraphSAGE achieves a Macro Average Precision of \textbf{0.4016}, nearly doubling syntactic direct-dependency baselines. Live verification on \texttt{pallets/flask} confirms sub-2-second CPU inference latency and realistic multi-hop dependency tracing on production open-source Python repositories. Future work will extend AST parsing via Tree-sitter for JavaScript/TypeScript/Java, refine \texttt{src/} package resolution, train directly on large multi-project real Git histories, and integrate completed pair-feature ablation results.
+
+\begin{thebibliography}{4}
+\bibitem{hamilton2017}
+W.~L. Hamilton, Z.~Ying, and J.~Leskovec, ``Inductive representation learning on large graphs,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol.~30, 2017, pp.~1024--1034.
+
+\bibitem{zimmermann2004}
+T.~Zimmermann, P.~Weisgerber, S.~Diehl, and A.~Zeller, ``Mining version histories to guide software changes,'' in \emph{Proc. 26th Int. Conf. on Software Engineering (ICSE)}, 2004, pp.~563--572.
+
+\bibitem{hassan2004}
+A.~E. Hassan and R.~C. Holt, ``Predicting change propagation in software systems,'' in \emph{Proc. 20th IEEE Int. Conf. on Software Maintenance (ICSM)}, 2004, pp.~284--293.
+
+\bibitem{fey2019}
+M.~Fey and J.~E. Lenssen, ``Fast graph representation learning with {PyTorch Geometric},'' in \emph{ICLR Workshop on Representation Learning on Graphs and Manifolds}, 2019.
+\end{thebibliography}
+
+\end{document}

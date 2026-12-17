@@ -1,0 +1,470 @@
+[
+  {
+    "id": "app.py",
+    "index": 0,
+    "features": {
+      "fan_in": 0.0,
+      "fan_out": 6.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 15.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "config/cache_config.py",
+    "index": 1,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 1.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 5.0,
+      "cyclomatic_complexity": 1.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "config/database_config.py",
+    "index": 2,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 2.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 14.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "config/settings.py",
+    "index": 3,
+    "features": {
+      "fan_in": 4.0,
+      "fan_out": 0.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 6.0,
+      "cyclomatic_complexity": 1.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "controllers/auth_controller.py",
+    "index": 4,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 3.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 12.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "controllers/course_controller.py",
+    "index": 5,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 10.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "controllers/enrollment_controller.py",
+    "index": 6,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 10.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "controllers/payment_controller.py",
+    "index": 7,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 3.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 11.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "middleware/auth_middleware.py",
+    "index": 8,
+    "features": {
+      "fan_in": 0.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 12.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "middleware/error_middleware.py",
+    "index": 9,
+    "features": {
+      "fan_in": 0.0,
+      "fan_out": 3.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 11.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "models/audit_log.py",
+    "index": 10,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 1.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 8.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "models/base_model.py",
+    "index": 11,
+    "features": {
+      "fan_in": 7.0,
+      "fan_out": 0.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 6.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 6.0
+    }
+  },
+  {
+    "id": "models/course.py",
+    "index": 12,
+    "features": {
+      "fan_in": 3.0,
+      "fan_out": 1.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 11.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 3.0
+    }
+  },
+  {
+    "id": "models/enrollment.py",
+    "index": 13,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 3.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 10.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 2.0
+    }
+  },
+  {
+    "id": "models/lesson.py",
+    "index": 14,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 2.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 12.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 3.0
+    }
+  },
+  {
+    "id": "models/notification.py",
+    "index": 15,
+    "features": {
+      "fan_in": 0.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 8.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "models/payment.py",
+    "index": 16,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 2.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 11.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 2.0
+    }
+  },
+  {
+    "id": "models/user.py",
+    "index": 17,
+    "features": {
+      "fan_in": 4.0,
+      "fan_out": 1.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 12.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 7.0
+    }
+  },
+  {
+    "id": "repositories/audit_repository.py",
+    "index": 18,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 6.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "repositories/base_repository.py",
+    "index": 19,
+    "features": {
+      "fan_in": 5.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 7.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 6.0
+    }
+  },
+  {
+    "id": "repositories/course_repository.py",
+    "index": 20,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 3.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 11.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 3.0
+    }
+  },
+  {
+    "id": "repositories/enrollment_repository.py",
+    "index": 21,
+    "features": {
+      "fan_in": 2.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 6.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 2.0
+    }
+  },
+  {
+    "id": "repositories/payment_repository.py",
+    "index": 22,
+    "features": {
+      "fan_in": 2.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 8.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 2.0
+    }
+  },
+  {
+    "id": "repositories/user_repository.py",
+    "index": 23,
+    "features": {
+      "fan_in": 4.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 13.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 6.0
+    }
+  },
+  {
+    "id": "services/audit_service.py",
+    "index": 24,
+    "features": {
+      "fan_in": 0.0,
+      "fan_out": 2.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 13.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 5.0
+    }
+  },
+  {
+    "id": "services/auth_service.py",
+    "index": 25,
+    "features": {
+      "fan_in": 3.0,
+      "fan_out": 5.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 23.0,
+      "cyclomatic_complexity": 6.0,
+      "co_change_breadth": 3.0
+    }
+  },
+  {
+    "id": "services/cache_service.py",
+    "index": 26,
+    "features": {
+      "fan_in": 2.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 13.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 2.0
+    }
+  },
+  {
+    "id": "services/course_service.py",
+    "index": 27,
+    "features": {
+      "fan_in": 2.0,
+      "fan_out": 3.0,
+      "change_frequency": 3.0,
+      "lines_of_code": 24.0,
+      "cyclomatic_complexity": 6.0,
+      "co_change_breadth": 3.0
+    }
+  },
+  {
+    "id": "services/enrollment_service.py",
+    "index": 28,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 5.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 22.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 3.0
+    }
+  },
+  {
+    "id": "services/notification_service.py",
+    "index": 29,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 2.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 14.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 5.0
+    }
+  },
+  {
+    "id": "services/payment_service.py",
+    "index": 30,
+    "features": {
+      "fan_in": 2.0,
+      "fan_out": 4.0,
+      "change_frequency": 3.0,
+      "lines_of_code": 24.0,
+      "cyclomatic_complexity": 6.0,
+      "co_change_breadth": 3.0
+    }
+  },
+  {
+    "id": "services/user_service.py",
+    "index": 31,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 3.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 12.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 2.0
+    }
+  },
+  {
+    "id": "tasks/email_tasks.py",
+    "index": 32,
+    "features": {
+      "fan_in": 0.0,
+      "fan_out": 2.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 11.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "tasks/report_tasks.py",
+    "index": 33,
+    "features": {
+      "fan_in": 0.0,
+      "fan_out": 3.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 12.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 8.0
+    }
+  },
+  {
+    "id": "utils/crypto.py",
+    "index": 34,
+    "features": {
+      "fan_in": 1.0,
+      "fan_out": 1.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 12.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 6.0
+    }
+  },
+  {
+    "id": "utils/exceptions.py",
+    "index": 35,
+    "features": {
+      "fan_in": 6.0,
+      "fan_out": 0.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 13.0,
+      "cyclomatic_complexity": 2.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "utils/logger.py",
+    "index": 36,
+    "features": {
+      "fan_in": 12.0,
+      "fan_out": 0.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 14.0,
+      "cyclomatic_complexity": 5.0,
+      "co_change_breadth": 4.0
+    }
+  },
+  {
+    "id": "utils/serializers.py",
+    "index": 37,
+    "features": {
+      "fan_in": 7.0,
+      "fan_out": 1.0,
+      "change_frequency": 1.0,
+      "lines_of_code": 10.0,
+      "cyclomatic_complexity": 3.0,
+      "co_change_breadth": 6.0
+    }
+  },
+  {
+    "id": "utils/validators.py",
+    "index": 38,
+    "features": {
+      "fan_in": 2.0,
+      "fan_out": 1.0,
+      "change_frequency": 2.0,
+      "lines_of_code": 13.0,
+      "cyclomatic_complexity": 4.0,
+      "co_change_breadth": 6.0
+    }
+  }
+]

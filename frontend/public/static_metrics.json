@@ -1,0 +1,431 @@
+{
+  "schema_version": 1,
+  "repository": "CodeAnalyzerTest",
+  "files_analyzed": 6,
+  "files_with_errors": 0,
+  "files": [
+    {
+      "file": "main.py",
+      "metrics_source": "Radon",
+      "raw": {
+        "loc": 22,
+        "lloc": 12,
+        "sloc": 15,
+        "comments": 0,
+        "single_comments": 0,
+        "multiline_strings": 0,
+        "blank": 7
+      },
+      "complexity": {
+        "blocks": [
+          {
+            "name": "main",
+            "type": "function_or_method",
+            "line": 6,
+            "end_line": 18,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          }
+        ]
+      },
+      "halstead": {
+        "distinct_operators": 1,
+        "distinct_operands": 2,
+        "total_operators": 1,
+        "total_operands": 2,
+        "vocabulary": 3,
+        "length": 3,
+        "volume": 4.754887502163469,
+        "difficulty": 0.5,
+        "effort": 2.3774437510817346,
+        "estimated_time_seconds": 0.1320802083934297,
+        "estimated_bugs": 0.0015849625007211565,
+        "functions": [
+          {
+            "name": "main",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          }
+        ]
+      },
+      "maintainability": {
+        "index": 71.44842835188814,
+        "rank": "A",
+        "interpretation": "Radon Maintainability Index; a heuristic indicator, not a defect probability"
+      }
+    },
+    {
+      "file": "models/user.py",
+      "metrics_source": "Radon",
+      "raw": {
+        "loc": 10,
+        "lloc": 8,
+        "sloc": 8,
+        "comments": 0,
+        "single_comments": 0,
+        "multiline_strings": 0,
+        "blank": 2
+      },
+      "complexity": {
+        "blocks": [
+          {
+            "name": "User",
+            "type": "class",
+            "line": 1,
+            "end_line": 10,
+            "cyclomatic_complexity": 2,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "__init__",
+            "type": "function_or_method",
+            "line": 2,
+            "end_line": 4,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "get_name",
+            "type": "function_or_method",
+            "line": 6,
+            "end_line": 7,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "get_email",
+            "type": "function_or_method",
+            "line": 9,
+            "end_line": 10,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          }
+        ]
+      },
+      "halstead": {
+        "distinct_operators": 0,
+        "distinct_operands": 0,
+        "total_operators": 0,
+        "total_operands": 0,
+        "vocabulary": 0,
+        "length": 0,
+        "volume": 0,
+        "difficulty": 0,
+        "effort": 0,
+        "estimated_time_seconds": 0.0,
+        "estimated_bugs": 0.0,
+        "functions": [
+          {
+            "name": "__init__",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          },
+          {
+            "name": "get_name",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          },
+          {
+            "name": "get_email",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          }
+        ]
+      },
+      "maintainability": {
+        "index": 100.0,
+        "rank": "A",
+        "interpretation": "Radon Maintainability Index; a heuristic indicator, not a defect probability"
+      }
+    },
+    {
+      "file": "repositories/user_repository.py",
+      "metrics_source": "Radon",
+      "raw": {
+        "loc": 10,
+        "lloc": 6,
+        "sloc": 6,
+        "comments": 0,
+        "single_comments": 0,
+        "multiline_strings": 0,
+        "blank": 4
+      },
+      "complexity": {
+        "blocks": [
+          {
+            "name": "UserRepository",
+            "type": "class",
+            "line": 4,
+            "end_line": 10,
+            "cyclomatic_complexity": 2,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "save_user",
+            "type": "function_or_method",
+            "line": 6,
+            "end_line": 10,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          }
+        ]
+      },
+      "halstead": {
+        "distinct_operators": 0,
+        "distinct_operands": 0,
+        "total_operators": 0,
+        "total_operands": 0,
+        "vocabulary": 0,
+        "length": 0,
+        "volume": 0,
+        "difficulty": 0,
+        "effort": 0,
+        "estimated_time_seconds": 0.0,
+        "estimated_bugs": 0.0,
+        "functions": [
+          {
+            "name": "save_user",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          }
+        ]
+      },
+      "maintainability": {
+        "index": 100.0,
+        "rank": "A",
+        "interpretation": "Radon Maintainability Index; a heuristic indicator, not a defect probability"
+      }
+    },
+    {
+      "file": "services/admin_service.py",
+      "metrics_source": "Radon",
+      "raw": {
+        "loc": 7,
+        "lloc": 4,
+        "sloc": 4,
+        "comments": 0,
+        "single_comments": 0,
+        "multiline_strings": 0,
+        "blank": 3
+      },
+      "complexity": {
+        "blocks": [
+          {
+            "name": "AdminService",
+            "type": "class",
+            "line": 4,
+            "end_line": 7,
+            "cyclomatic_complexity": 2,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "delete_user",
+            "type": "function_or_method",
+            "line": 6,
+            "end_line": 7,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          }
+        ]
+      },
+      "halstead": {
+        "distinct_operators": 0,
+        "distinct_operands": 0,
+        "total_operators": 0,
+        "total_operands": 0,
+        "vocabulary": 0,
+        "length": 0,
+        "volume": 0,
+        "difficulty": 0,
+        "effort": 0,
+        "estimated_time_seconds": 0.0,
+        "estimated_bugs": 0.0,
+        "functions": [
+          {
+            "name": "delete_user",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          }
+        ]
+      },
+      "maintainability": {
+        "index": 100.0,
+        "rank": "A",
+        "interpretation": "Radon Maintainability Index; a heuristic indicator, not a defect probability"
+      }
+    },
+    {
+      "file": "services/user_service.py",
+      "metrics_source": "Radon",
+      "raw": {
+        "loc": 10,
+        "lloc": 6,
+        "sloc": 6,
+        "comments": 0,
+        "single_comments": 0,
+        "multiline_strings": 0,
+        "blank": 4
+      },
+      "complexity": {
+        "blocks": [
+          {
+            "name": "UserService",
+            "type": "class",
+            "line": 4,
+            "end_line": 10,
+            "cyclomatic_complexity": 2,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "__init__",
+            "type": "function_or_method",
+            "line": 6,
+            "end_line": 7,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "create_user",
+            "type": "function_or_method",
+            "line": 9,
+            "end_line": 10,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          }
+        ]
+      },
+      "halstead": {
+        "distinct_operators": 0,
+        "distinct_operands": 0,
+        "total_operators": 0,
+        "total_operands": 0,
+        "vocabulary": 0,
+        "length": 0,
+        "volume": 0,
+        "difficulty": 0,
+        "effort": 0,
+        "estimated_time_seconds": 0.0,
+        "estimated_bugs": 0.0,
+        "functions": [
+          {
+            "name": "__init__",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          },
+          {
+            "name": "create_user",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          }
+        ]
+      },
+      "maintainability": {
+        "index": 100.0,
+        "rank": "A",
+        "interpretation": "Radon Maintainability Index; a heuristic indicator, not a defect probability"
+      }
+    },
+    {
+      "file": "utils/logger.py",
+      "metrics_source": "Radon",
+      "raw": {
+        "loc": 7,
+        "lloc": 5,
+        "sloc": 5,
+        "comments": 0,
+        "single_comments": 0,
+        "multiline_strings": 0,
+        "blank": 2
+      },
+      "complexity": {
+        "blocks": [
+          {
+            "name": "Logger",
+            "type": "class",
+            "line": 1,
+            "end_line": 7,
+            "cyclomatic_complexity": 2,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "info",
+            "type": "function_or_method",
+            "line": 3,
+            "end_line": 4,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          },
+          {
+            "name": "error",
+            "type": "function_or_method",
+            "line": 6,
+            "end_line": 7,
+            "cyclomatic_complexity": 1,
+            "complexity_rank": "A"
+          }
+        ]
+      },
+      "halstead": {
+        "distinct_operators": 0,
+        "distinct_operands": 0,
+        "total_operators": 0,
+        "total_operands": 0,
+        "vocabulary": 0,
+        "length": 0,
+        "volume": 0,
+        "difficulty": 0,
+        "effort": 0,
+        "estimated_time_seconds": 0.0,
+        "estimated_bugs": 0.0,
+        "functions": [
+          {
+            "name": "info",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          },
+          {
+            "name": "error",
+            "volume": 0,
+            "difficulty": 0,
+            "effort": 0,
+            "total_operators": 0,
+            "total_operands": 0
+          }
+        ]
+      },
+      "maintainability": {
+        "index": 100.0,
+        "rank": "A",
+        "interpretation": "Radon Maintainability Index; a heuristic indicator, not a defect probability"
+      }
+    }
+  ],
+  "errors": []
+}

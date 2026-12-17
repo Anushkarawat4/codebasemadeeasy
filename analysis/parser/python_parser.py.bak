@@ -1,0 +1,505 @@
+import ast
+
+
+class CodeVisitor(ast.NodeVisitor):
+
+    def __init__(self):
+        self.imports = []
+        self.functions = []
+        self.classes = []
+        self.inheritance = []
+        self.calls = []
+        self.variables = []
+
+        self.current_class = None
+        self.current_function = None
+
+    # ==========================================================
+    # IMPORT
+    # ==========================================================
+
+    def visit_Import(self, node):
+
+        for name in node.names:
+
+            self.imports.append({
+                "module": name.name,
+                "line": node.lineno
+            })
+
+        self.generic_visit(node)
+
+    # ==========================================================
+    # FROM IMPORT
+    # ==========================================================
+
+    def visit_ImportFrom(self, node):
+
+        if node.module:
+
+            imported_names = []
+
+            for name in node.names:
+                imported_names.append(name.name)
+
+            self.imports.append({
+                "module": node.module,
+                "names": imported_names,
+                "line": node.lineno
+            })
+
+        self.generic_visit(node)
+
+    # ==========================================================
+    # CLASS
+    # ==========================================================
+
+    def visit_ClassDef(self, node):
+
+        class_info = {
+            "name": node.name,
+            "line": node.lineno,
+            "end_line": getattr(
+                node,
+                "end_lineno",
+                node.lineno
+            ),
+            "methods": [],
+            "bases": []
+        }
+
+        # ------------------------------------------------------
+        # INHERITANCE
+        # ------------------------------------------------------
+
+        for base in node.bases:
+
+            if isinstance(base, ast.Name):
+
+                parent = base.id
+
+                class_info["bases"].append(parent)
+
+                self.inheritance.append({
+                    "child": node.name,
+                    "parent": parent,
+                    "line": node.lineno
+                })
+
+            elif isinstance(base, ast.Attribute):
+
+                parent = base.attr
+
+                class_info["bases"].append(parent)
+
+                self.inheritance.append({
+                    "child": node.name,
+                    "parent": parent,
+                    "line": node.lineno
+                })
+
+        self.classes.append(class_info)
+
+        previous_class = self.current_class
+
+        self.current_class = node.name
+
+        # ------------------------------------------------------
+        # CLASS BODY
+        # ------------------------------------------------------
+
+        for child in node.body:
+
+            if isinstance(
+                child,
+                (
+                    ast.FunctionDef,
+                    ast.AsyncFunctionDef
+                )
+            ):
+
+                method = {
+                    "name": child.name,
+
+                    "line": child.lineno,
+
+                    "end_line": getattr(
+                        child,
+                        "end_lineno",
+                        child.lineno
+                    ),
+
+                    "loc": calculate_loc(child),
+
+                    "parameters": count_parameters(
+                        child
+                    ),
+
+                    "complexity": calculate_complexity(
+                        child
+                    )
+                }
+
+                class_info["methods"].append(
+                    method
+                )
+
+            self.visit(child)
+
+        self.current_class = previous_class
+
+    # ==========================================================
+    # FUNCTION
+    # ==========================================================
+
+    def visit_FunctionDef(self, node):
+
+        previous_function = self.current_function
+
+        self.current_function = node.name
+
+        function_info = {
+            "name": node.name,
+
+            "line": node.lineno,
+
+            "end_line": getattr(
+                node,
+                "end_lineno",
+                node.lineno
+            ),
+
+            "loc": calculate_loc(node),
+
+            "parameters": count_parameters(
+                node
+            ),
+
+            "complexity": calculate_complexity(
+                node
+            ),
+
+            "class": self.current_class
+        }
+
+        if self.current_class is None:
+
+            self.functions.append(
+                function_info
+            )
+
+        # ------------------------------------------------------
+        # PARAMETERS THAT ARE OBJECTS
+        # ------------------------------------------------------
+
+        self.generic_visit(node)
+
+        self.current_function = previous_function
+
+    # ==========================================================
+    # ASYNC FUNCTION
+    # ==========================================================
+
+    def visit_AsyncFunctionDef(self, node):
+
+        previous_function = self.current_function
+
+        self.current_function = node.name
+
+        function_info = {
+            "name": node.name,
+
+            "line": node.lineno,
+
+            "end_line": getattr(
+                node,
+                "end_lineno",
+                node.lineno
+            ),
+
+            "loc": calculate_loc(node),
+
+            "parameters": count_parameters(
+                node
+            ),
+
+            "complexity": calculate_complexity(
+                node
+            ),
+
+            "class": self.current_class
+        }
+
+        if self.current_class is None:
+
+            self.functions.append(
+                function_info
+            )
+
+        self.generic_visit(node)
+
+        self.current_function = previous_function
+
+    # ==========================================================
+    # VARIABLE ASSIGNMENT
+    #
+    # Example:
+    #
+    # service = UserService()
+    #
+    # user = User(...)
+    #
+    # ==========================================================
+
+    def visit_Assign(self, node):
+
+        # We only care about simple assignments:
+        #
+        # variable = Class(...)
+
+        if isinstance(
+            node.value,
+            ast.Call
+        ):
+
+            call = node.value
+
+            if isinstance(
+                call.func,
+                ast.Name
+            ):
+
+                class_name = call.func.id
+
+                # Only treat capitalized calls
+                # as possible constructors.
+
+                if (
+                    class_name
+                    and class_name[0].isupper()
+                ):
+
+                    for target in node.targets:
+
+                        if isinstance(
+                            target,
+                            ast.Name
+                        ):
+
+                            self.variables.append({
+
+                                "name": target.id,
+
+                                "type": class_name,
+
+                                "line": node.lineno,
+
+                                "function":
+                                    self.current_function,
+
+                                "class":
+                                    self.current_class
+                            })
+
+        self.generic_visit(node)
+
+    # ==========================================================
+    # CALL
+    # ==========================================================
+
+    def visit_Call(self, node):
+
+        call_name = None
+        receiver = None
+        is_constructor = False
+
+        # ------------------------------------------------------
+        # DIRECT CALL
+        # ------------------------------------------------------
+
+        if isinstance(
+            node.func,
+            ast.Name
+        ):
+
+            call_name = node.func.id
+
+            if (
+                call_name
+                and call_name[0].isupper()
+            ):
+
+                is_constructor = True
+
+        # ------------------------------------------------------
+        # ATTRIBUTE CALL
+        # ------------------------------------------------------
+
+        elif isinstance(
+            node.func,
+            ast.Attribute
+        ):
+
+            call_name = node.func.attr
+
+            if isinstance(
+                node.func.value,
+                ast.Name
+            ):
+
+                receiver = node.func.value.id
+
+            elif isinstance(
+                node.func.value,
+                ast.Attribute
+            ):
+
+                receiver = node.func.value.attr
+
+        # ------------------------------------------------------
+        # SAVE CALL
+        # ------------------------------------------------------
+
+        if call_name is not None:
+
+            self.calls.append({
+
+                "name": call_name,
+
+                "receiver": receiver,
+
+                "line": node.lineno,
+
+                "caller": self.current_function,
+
+                "caller_class": self.current_class,
+
+                "is_constructor": is_constructor
+            })
+
+        self.generic_visit(node)
+
+
+# ==============================================================
+# LOC
+# ==============================================================
+
+def calculate_loc(node):
+
+    start = getattr(
+        node,
+        "lineno",
+        1
+    )
+
+    end = getattr(
+        node,
+        "end_lineno",
+        start
+    )
+
+    return end - start + 1
+
+
+# ==============================================================
+# PARAMETERS
+# ==============================================================
+
+def count_parameters(node):
+
+    args = node.args
+
+    count = len(args.posonlyargs)
+
+    count += len(args.args)
+
+    count += len(args.kwonlyargs)
+
+    if args.vararg is not None:
+        count += 1
+
+    if args.kwarg is not None:
+        count += 1
+
+    return count
+
+
+# ==============================================================
+# CYCLOMATIC COMPLEXITY
+# ==============================================================
+
+def calculate_complexity(node):
+
+    complexity = 1
+
+    for child in ast.walk(node):
+
+        if isinstance(
+            child,
+            (
+                ast.If,
+                ast.For,
+                ast.AsyncFor,
+                ast.While,
+                ast.ExceptHandler,
+                ast.IfExp,
+                ast.comprehension
+            )
+        ):
+
+            complexity += 1
+
+        elif isinstance(
+            child,
+            ast.BoolOp
+        ):
+
+            complexity += (
+                len(child.values) - 1
+            )
+
+    return complexity
+
+
+# ==============================================================
+# PARSE FILE
+# ==============================================================
+
+def parse_file(file_path):
+
+    with open(
+        file_path,
+        "r",
+        encoding="utf-8"
+    ) as file:
+
+        source_code = file.read()
+
+    tree = ast.parse(
+        source_code
+    )
+
+    visitor = CodeVisitor()
+
+    visitor.visit(tree)
+
+    total_loc = len(
+        source_code.splitlines()
+    )
+
+    return {
+
+        "loc": total_loc,
+
+        "imports": visitor.imports,
+
+        "functions": visitor.functions,
+
+        "classes": visitor.classes,
+
+        "calls": visitor.calls,
+
+        "inheritance": visitor.inheritance,
+
+        "variables": visitor.variables
+    }

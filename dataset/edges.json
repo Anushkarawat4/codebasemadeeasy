@@ -1,0 +1,417 @@
+[
+  {
+    "source": "app.py",
+    "target": "config/settings.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "app.py",
+    "target": "controllers/auth_controller.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "app.py",
+    "target": "controllers/course_controller.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "app.py",
+    "target": "controllers/enrollment_controller.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "app.py",
+    "target": "controllers/payment_controller.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "app.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "config/cache_config.py",
+    "target": "config/settings.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "config/database_config.py",
+    "target": "config/settings.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "config/database_config.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/auth_controller.py",
+    "target": "services/auth_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/auth_controller.py",
+    "target": "utils/validators.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/auth_controller.py",
+    "target": "utils/serializers.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/course_controller.py",
+    "target": "services/course_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/course_controller.py",
+    "target": "utils/serializers.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/enrollment_controller.py",
+    "target": "services/enrollment_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/enrollment_controller.py",
+    "target": "utils/serializers.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/payment_controller.py",
+    "target": "services/payment_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/payment_controller.py",
+    "target": "utils/validators.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "controllers/payment_controller.py",
+    "target": "utils/serializers.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "middleware/auth_middleware.py",
+    "target": "services/auth_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "middleware/auth_middleware.py",
+    "target": "utils/exceptions.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "middleware/error_middleware.py",
+    "target": "utils/exceptions.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "middleware/error_middleware.py",
+    "target": "utils/serializers.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "middleware/error_middleware.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/audit_log.py",
+    "target": "models/base_model.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/course.py",
+    "target": "models/base_model.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/enrollment.py",
+    "target": "models/base_model.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/enrollment.py",
+    "target": "models/user.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/enrollment.py",
+    "target": "models/course.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/lesson.py",
+    "target": "models/base_model.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/lesson.py",
+    "target": "models/course.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/notification.py",
+    "target": "models/base_model.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/notification.py",
+    "target": "models/user.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/payment.py",
+    "target": "models/base_model.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/payment.py",
+    "target": "models/user.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "models/user.py",
+    "target": "models/base_model.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/audit_repository.py",
+    "target": "repositories/base_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/audit_repository.py",
+    "target": "models/audit_log.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/base_repository.py",
+    "target": "config/database_config.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/base_repository.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/course_repository.py",
+    "target": "repositories/base_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/course_repository.py",
+    "target": "models/course.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/course_repository.py",
+    "target": "models/lesson.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/enrollment_repository.py",
+    "target": "repositories/base_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/enrollment_repository.py",
+    "target": "models/enrollment.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/payment_repository.py",
+    "target": "repositories/base_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/payment_repository.py",
+    "target": "models/payment.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/user_repository.py",
+    "target": "repositories/base_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "repositories/user_repository.py",
+    "target": "models/user.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/audit_service.py",
+    "target": "repositories/audit_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/audit_service.py",
+    "target": "utils/serializers.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/auth_service.py",
+    "target": "repositories/user_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/auth_service.py",
+    "target": "services/cache_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/auth_service.py",
+    "target": "utils/crypto.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/auth_service.py",
+    "target": "utils/exceptions.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/auth_service.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/cache_service.py",
+    "target": "config/cache_config.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/cache_service.py",
+    "target": "utils/serializers.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/course_service.py",
+    "target": "repositories/course_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/course_service.py",
+    "target": "services/cache_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/course_service.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/enrollment_service.py",
+    "target": "repositories/enrollment_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/enrollment_service.py",
+    "target": "services/course_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/enrollment_service.py",
+    "target": "services/payment_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/enrollment_service.py",
+    "target": "services/user_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/enrollment_service.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/notification_service.py",
+    "target": "repositories/user_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/notification_service.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/payment_service.py",
+    "target": "repositories/payment_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/payment_service.py",
+    "target": "repositories/user_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/payment_service.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/payment_service.py",
+    "target": "utils/exceptions.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/user_service.py",
+    "target": "repositories/user_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/user_service.py",
+    "target": "services/auth_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "services/user_service.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "tasks/email_tasks.py",
+    "target": "services/notification_service.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "tasks/email_tasks.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "tasks/report_tasks.py",
+    "target": "repositories/enrollment_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "tasks/report_tasks.py",
+    "target": "repositories/payment_repository.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "tasks/report_tasks.py",
+    "target": "utils/logger.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "utils/crypto.py",
+    "target": "config/settings.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "utils/serializers.py",
+    "target": "utils/exceptions.py",
+    "type": "IMPORTS"
+  },
+  {
+    "source": "utils/validators.py",
+    "target": "utils/exceptions.py",
+    "type": "IMPORTS"
+  }
+]
